@@ -1,0 +1,39 @@
+# Junta en una sola versión los archivos de versiones repetidas con la misma etiqueta (pasó con 1.0.0 y 1.0.1, cuando
+# Windows y Mac publicaban a la vez). Las repetidas no se borran: quedan como borrador, ocultas. Se lanza al cambiar
+# este fichero o a mano desde Actions.
+name: Ordenar versiones
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/ordenar.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ordenar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      R: ${{ github.repository }}
+    steps:
+      - name: Juntar archivos y ocultar las repetidas
+        run: |
+          set -euo pipefail
+          for tag in v1.0.0 v1.0.1; do
+            gh api "repos/$R/releases?per_page=100" --jq "[.[] | select(.tag_name==\"$tag\" and .draft==false)] | sort_by(-(.assets|length)) | .[].id" > ids.txt
+            main=$(head -1 ids.txt); [ -n "$main" ] || continue
+            have=$(gh api "repos/$R/releases/$main" --jq '[.assets[].name] | join(" ")')
+            for other in $(tail -n +2 ids.txt); do
+              for row in $(gh api "repos/$R/releases/$other" --jq '.assets[] | "\(.id),\(.name)"'); do
+                id=${row%%,*}; name=${row#*,}
+                case " $have " in *" $name "*) continue;; esac
+                gh api "repos/$R/releases/assets/$id" -H "Accept: application/octet-stream" > "$name"
+                curl -sSf -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" --data-binary @"$name" "https://uploads.github.com/repos/$R/releases/$main/assets?name=$name" > /dev/null
+                have="$have $name"; echo "$tag: $name pasado a la versión $main"
+              done
+              gh api -X PATCH "repos/$R/releases/$other" -F draft=true > /dev/null; echo "$tag: versión repetida $other ocultada"
+            done
+            echo "$tag: archivos = $have"
+          done
+          last=$(gh api "repos/$R/releases?per_page=100" --jq '[.[] | select(.tag_name=="v1.0.1" and .draft==false)][0].id')
+          gh api -X PATCH "repos/$R/releases/$last" -f make_latest=true > /dev/null; echo "v1.0.1 ($last) es la última"
