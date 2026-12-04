@@ -1,0 +1,32 @@
+# Al subir una etiqueta vX.Y.Z se fabrican los instaladores de Windows y Mac y se publican en GitHub (Releases).
+# El programa ya instalado busca ahí las versiones nuevas.
+name: Publicar versión
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  fabricar:
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - name: Fabricar y publicar (Mac)
+        if: runner.os == 'macOS'
+        run: npx electron-builder --mac --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Fabricar y publicar (Windows)
+        if: runner.os == 'Windows'
+        run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

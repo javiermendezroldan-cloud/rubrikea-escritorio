@@ -1,0 +1,52 @@
+{
+  "name": "rubrikea-escritorio",
+  "productName": "Rubrikea",
+  "version": "1.0.0",
+  "description": "Rubrikea para Windows y Mac: envía documentos a firmar y sigue quién ha firmado.",
+  "author": "Rubrikea",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:win": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "es.rubrikea.escritorio",
+    "productName": "Rubrikea",
+    "copyright": "Rubrikea",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["src/**/*", "package.json"],
+    "protocols": [{ "name": "Rubrikea", "schemes": ["rubrikea"] }],
+    "artifactName": "Rubrikea-${os}-${arch}.${ext}",
+    "mac": {
+      "category": "public.app-category.business",
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }, { "target": "zip", "arch": ["arm64", "x64"] }],
+      "icon": "build/icon.png",
+      "identity": null
+    },
+    "dmg": { "title": "Rubrikea" },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png",
+      "artifactName": "Rubrikea-instalar-windows.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Rubrikea",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "publish": [{ "provider": "github", "owner": "PENDIENTE", "repo": "rubrikea-escritorio", "releaseType": "release" }]
+  }
+}
