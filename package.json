@@ -1,7 +1,7 @@
 {
   "name": "rubrikea-escritorio",
   "productName": "Rubrikea",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Rubrikea para Windows y Mac: envía documentos a firmar y sigue quién ha firmado.",
   "author": "Rubrikea",
   "license": "UNLICENSED",
@@ -24,19 +24,57 @@
     "appId": "es.rubrikea.escritorio",
     "productName": "Rubrikea",
     "copyright": "Rubrikea",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["src/**/*", "package.json"],
-    "protocols": [{ "name": "Rubrikea", "schemes": ["rubrikea"] }],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "protocols": [
+      {
+        "name": "Rubrikea",
+        "schemes": [
+          "rubrikea"
+        ]
+      }
+    ],
     "artifactName": "Rubrikea-${os}-${arch}.${ext}",
     "mac": {
       "category": "public.app-category.business",
-      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }, { "target": "zip", "arch": ["arm64", "x64"] }],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png",
-      "identity": null
+      "identity": "-",
+      "hardenedRuntime": false
     },
-    "dmg": { "title": "Rubrikea" },
+    "dmg": {
+      "title": "Rubrikea"
+    },
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png",
       "artifactName": "Rubrikea-instalar-windows.${ext}"
     },
@@ -47,6 +85,13 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     },
-    "publish": [{ "provider": "github", "owner": "javiermendezroldan-cloud", "repo": "rubrikea-escritorio", "releaseType": "release" }]
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "javiermendezroldan-cloud",
+        "repo": "rubrikea-escritorio",
+        "releaseType": "release"
+      }
+    ]
   }
 }
