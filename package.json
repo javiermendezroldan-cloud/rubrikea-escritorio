@@ -47,6 +47,6 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     },
-    "publish": [{ "provider": "github", "owner": "PENDIENTE", "repo": "rubrikea-escritorio", "releaseType": "release" }]
+    "publish": [{ "provider": "github", "owner": "javiermendezroldan-cloud", "repo": "rubrikea-escritorio", "releaseType": "release" }]
   }
 }
