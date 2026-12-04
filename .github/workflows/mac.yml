@@ -1,0 +1,32 @@
+# Fabrica solo los instaladores de Mac de una versión ya publicada y los añade a su página de GitHub (Releases).
+# Sirve cuando el trabajo de Mac de «Publicar versión» no encuentra máquina libre. Se lanza al cambiar este fichero
+# (con la versión en VERSION) o a mano desde la pestaña Actions.
+name: Instaladores de Mac
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/mac.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  VERSION: v1.0.0
+jobs:
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npx electron-builder --mac --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Añadir a la versión publicada
+        run: gh release upload "$VERSION" dist/*.dmg dist/*.zip dist/*.blockmap dist/latest-mac.yml --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
