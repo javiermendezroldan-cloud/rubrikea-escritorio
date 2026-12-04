@@ -1,5 +1,7 @@
 # Al subir una etiqueta vX.Y.Z se fabrican los instaladores de Windows y Mac y se publican en GitHub (Releases).
 # El programa ya instalado busca ahí las versiones nuevas.
+# Cada sistema fabrica por su lado sin publicar; al final un solo paso crea la versión con todos los archivos (si los
+# dos publicaran a la vez, GitHub acababa con dos versiones con la misma etiqueta y la descarga fallaba).
 name: Publicar versión
 on:
   push:
@@ -19,14 +21,33 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm test
-      - name: Fabricar y publicar (Mac)
+      - name: Fabricar (Mac)
         if: runner.os == 'macOS'
-        run: npx electron-builder --mac --publish always
+        run: npx electron-builder --mac --publish never
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-      - name: Fabricar y publicar (Windows)
+      - name: Fabricar (Windows)
         if: runner.os == 'Windows'
-        run: npx electron-builder --win --publish always
+        run: npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instaladores-${{ runner.os }}
+          path: |
+            dist/*.dmg
+            dist/*.zip
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest*.yml
+          if-no-files-found: error
+  publicar:
+    needs: fabricar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Crear la versión con todos los archivos
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "Rubrikea ${GITHUB_REF_NAME#v}" --notes "Rubrikea para Windows y Mac ${GITHUB_REF_NAME#v}." --latest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
