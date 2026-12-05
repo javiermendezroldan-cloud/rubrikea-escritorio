@@ -5,12 +5,12 @@ const { app, BrowserWindow, Menu, dialog, shell, session } = require("electron")
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { esMasNueva, esDeRubrikea, esEntradaGoogle } = require("./version");
-const pkg = require("../package.json");
 
 const BASE = (process.env.RUBRIKEA_URL || "https://rubrikea.es").replace(/\/$/, "");
 const INICIO = `${BASE}/acuerdos`;
 const DESCARGAR = `${BASE}/descargar`;
-const REPO = pkg.build.publish[0];
+// Escrito aquí a mano: al empaquetar, electron-builder quita «build» del package.json y la app no arrancaba.
+const REPO = { owner: "javiermendezroldan-cloud", repo: "rubrikea-escritorio" };
 const VERSION = app.getVersion();
 const SEIS_HORAS = 6 * 60 * 60 * 1000;
 

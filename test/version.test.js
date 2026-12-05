@@ -23,3 +23,10 @@ test("reconoce la entrada con Google", () => {
   assert.equal(esEntradaGoogle("https://abc.supabase.co/storage/v1/x"), false);
   assert.equal(esEntradaGoogle("https://google.com/"), false);
 });
+
+// La app empaquetada no lleva «build» en su package.json: main.js no puede leerlo (la 1.0.1 no arrancaba por eso).
+test("main.js no lee la configuración de empaquetado", () => {
+  const fs = require("node:fs");
+  const codigo = fs.readFileSync(require("node:path").join(__dirname, "../src/main.js"), "utf8");
+  assert.ok(!/\.build\b/.test(codigo.replace(/\/\/.*$/gm, "")), "main.js usa pkg.build");
+});

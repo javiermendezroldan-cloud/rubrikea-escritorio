@@ -1,5 +1,12 @@
 # Versiones del programa de escritorio
 
+## 1.0.2 · 05-12-2026
+
+- Arreglo: la 1.0.1 no arrancaba (ni en Mac ni en Windows) y salía «A JavaScript error occurred in the main process».
+  Leía unos datos de configuración que desaparecen al empaquetar la app. Ahora van escritos en el propio programa.
+- Nueva prueba automática para que no vuelva a pasar. La app empaquetada se ha abierto en un Mac con chip Apple antes
+  de publicar: llega a «Entrar en Rubrikea».
+
 ## 1.0.1 · 04-12-2026
 
 - Mac: la app va con firma básica (sin cuenta de Apple) y sin protección reforzada. Sin esa firma, los Mac con chip Apple
