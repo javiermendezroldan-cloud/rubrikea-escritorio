@@ -12,6 +12,7 @@ const DESCARGAR = `${BASE}/descargar`;
 // Escrito aquí a mano: al empaquetar, electron-builder quita «build» del package.json y la app no arrancaba.
 const REPO = { owner: "javiermendezroldan-cloud", repo: "rubrikea-escritorio" };
 const VERSION = app.getVersion();
+const TITULO = `Rubrikea · versión ${VERSION}`;
 const SEIS_HORAS = 6 * 60 * 60 * 1000;
 
 let ventana = null;
@@ -27,11 +28,13 @@ else app.setAsDefaultProtocolClient("rubrikea");
 function crearVentana() {
   ventana = new BrowserWindow({
     width: 1280, height: 840, minWidth: 900, minHeight: 600,
-    title: "Rubrikea", backgroundColor: "#f7f6e8", show: false, autoHideMenuBar: true,
+    title: TITULO, backgroundColor: "#f7f6e8", show: false,
     icon: path.join(__dirname, "..", "build", "icon.png"),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true },
   });
   ventana.once("ready-to-show", () => ventana.show());
+  // La versión siempre a la vista en la barra de la ventana (la web no cambia ese título).
+  ventana.on("page-title-updated", (e) => e.preventDefault());
 
   const fuera = (url) => {
     if (esEntradaGoogle(url)) { entrarConGoogle(); return; }
@@ -179,7 +182,7 @@ function menu() {
       { role: "zoomIn", label: "Ampliar" }, { role: "zoomOut", label: "Reducir" }, { role: "resetZoom", label: "Tamaño normal" }, { type: "separator" },
       { role: "togglefullscreen", label: "Pantalla completa" },
     ] },
-    { label: "Ayuda", submenu: [{ label: "Centro de ayuda", click: () => ventana && ventana.loadURL(`${BASE}/ayuda`) }] },
+    { label: "Ayuda", submenu: [{ label: "Centro de ayuda", click: () => ventana && ventana.loadURL(`${BASE}/ayuda`) }, { type: "separator" }, ...acciones] },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(plantilla));
 }

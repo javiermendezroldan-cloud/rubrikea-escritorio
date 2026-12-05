@@ -1,5 +1,12 @@
 # Versiones del programa de escritorio
 
+## 1.0.3 · 05-12-2026
+
+- La versión se ve siempre en la barra de la ventana («Rubrikea · versión 1.0.3»).
+- «Buscar actualizaciones…» también en el menú Ayuda, además del menú Rubrikea.
+- En Windows, el menú se ve siempre (antes solo aparecía al pulsar Alt).
+- Probado en un Mac con una copia empaquetada como 1.0.1: avisa «Hay una versión nueva de Rubrikea».
+
 ## 1.0.2 · 05-12-2026
 
 - Arreglo: la 1.0.1 no arrancaba (ni en Mac ni en Windows) y salía «A JavaScript error occurred in the main process».
