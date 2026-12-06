@@ -30,3 +30,19 @@ test("main.js no lee la configuración de empaquetado", () => {
   const codigo = fs.readFileSync(require("node:path").join(__dirname, "../src/main.js"), "utf8");
   assert.ok(!/\.build\b/.test(codigo.replace(/\/\/.*$/gm, "")), "main.js usa pkg.build");
 });
+
+test("lee el latest-mac.yml y elige el zip del Mac", () => {
+  const { leerMacYml, zipParaMac } = require("../src/version");
+  const yml = "version: 1.0.3\nfiles:\n  - url: Rubrikea-mac-x64.zip\n    sha512: AAA+/=\n    size: 12\n  - url: Rubrikea-mac-arm64.zip\n    sha512: BBB=\n    size: 34\n  - url: Rubrikea-mac-arm64.dmg\n    sha512: CCC=\n    size: 56\npath: Rubrikea-mac-x64.zip\n";
+  const info = leerMacYml(yml);
+  assert.equal(info.version, "1.0.3");
+  assert.deepEqual(zipParaMac(info, "arm64"), { url: "Rubrikea-mac-arm64.zip", sha512: "BBB=", size: 34 });
+  assert.equal(zipParaMac(info, "x64").sha512, "AAA+/=");
+  assert.equal(zipParaMac(leerMacYml("version: 1.0.3\n"), "arm64"), null);
+});
+
+test("encuentra la app a partir del programa", () => {
+  const { rutaDeLaApp } = require("../src/version");
+  assert.equal(rutaDeLaApp("/Applications/Rubrikea.app/Contents/MacOS/Rubrikea"), "/Applications/Rubrikea.app");
+  assert.equal(rutaDeLaApp("/usr/bin/node"), null);
+});

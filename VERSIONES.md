@@ -1,5 +1,13 @@
 # Versiones del programa de escritorio
 
+## 1.0.4 · 06-12-2026
+
+- Mac: la app se actualiza sola. Al pulsar «Actualizar ahora» descarga la versión nueva, comprueba su huella (sha512)
+  y su firma, se cierra, se sustituye en Aplicaciones y se vuelve a abrir. Ya no hay que descargar ni arrastrar nada.
+  No usa el sistema de Apple (pide la firma de pago); si no puede sustituirse, abre la página de descarga como antes.
+- Probado en un Mac con chip Apple: una copia empaquetada como 1.0.2 se cambió sola por la 1.0.3 publicada en ~48 s.
+- Quien tenga la 1.0.3 o anterior tiene que instalar esta 1.0.4 a mano una última vez.
+
 ## 1.0.3 · 05-12-2026
 
 - La versión se ve siempre en la barra de la ventana («Rubrikea · versión 1.0.3»).

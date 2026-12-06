@@ -5,6 +5,7 @@ const { app, BrowserWindow, Menu, dialog, shell, session } = require("electron")
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { esMasNueva, esDeRubrikea, esEntradaGoogle } = require("./version");
+const { prepararActualizacion } = require("./actualizar-mac");
 
 const BASE = (process.env.RUBRIKEA_URL || "https://rubrikea.es").replace(/\/$/, "");
 const INICIO = `${BASE}/acuerdos`;
@@ -13,6 +14,8 @@ const DESCARGAR = `${BASE}/descargar`;
 const REPO = { owner: "javiermendezroldan-cloud", repo: "rubrikea-escritorio" };
 const VERSION = app.getVersion();
 const TITULO = `Rubrikea · versión ${VERSION}`;
+// Solo para probar la actualización sin pulsar botones (acepta sola). Nadie la activa al usar la app.
+const PRUEBA_ACEPTAR = process.env.RUBRIKEA_PRUEBA_ACEPTAR === "1";
 const SEIS_HORAS = 6 * 60 * 60 * 1000;
 
 let ventana = null;
@@ -99,8 +102,8 @@ app.on("second-instance", (_e, argv) => { // Windows
 });
 
 // ---------- Versiones nuevas ----------
-// Windows: se descarga e instala desde el propio programa. Mac: hasta que el programa vaya firmado por Apple, el Mac
-// no deja que se instale solo, así que se avisa y se abre la página de descarga.
+// Windows: se descarga e instala desde el propio programa (electron-updater). Mac: se descarga, se comprueba y la app
+// se sustituye a sí misma (actualizar-mac.js); si no puede, se abre la página de descarga.
 let comprobando = false;
 async function buscarActualizacion(aMano = false) {
   if (comprobando || !app.isPackaged) {
@@ -123,6 +126,7 @@ function avisar(titulo, texto) {
 }
 
 async function preguntar(nueva) {
+  if (PRUEBA_ACEPTAR) return true;
   const r = await dialog.showMessageBox(ventana, {
     type: "info", title: "Rubrikea",
     message: `Hay una versión nueva de Rubrikea: la ${String(nueva).replace(/^v/, "")}`,
@@ -155,13 +159,26 @@ async function actualizarWindows(aMano) {
 async function actualizarMac(aMano) {
   const r = await fetch(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/releases/latest`, { headers: { accept: "application/vnd.github+json" } });
   if (!r.ok) throw new Error(String(r.status));
-  const nueva = (await r.json()).tag_name;
-  if (nueva && esMasNueva(nueva, VERSION)) {
-    if (await preguntar(nueva)) {
-      shell.openExternal(`${DESCARGAR}?desde=${VERSION}`);
-      avisar("Descargando la versión nueva", "Se ha abierto la página de descarga en tu navegador. Abre el archivo descargado y arrastra Rubrikea a Aplicaciones (sustituye a la anterior).");
-    }
-  } else if (aMano) avisar("Tienes la última versión", `Rubrikea ${VERSION}.`);
+  const etiqueta = (await r.json()).tag_name;
+  if (!(etiqueta && esMasNueva(etiqueta, VERSION))) {
+    if (aMano) avisar("Tienes la última versión", `Rubrikea ${VERSION}.`);
+    return;
+  }
+  if (!(await preguntar(etiqueta))) return;
+  let lista;
+  try {
+    lista = await prepararActualizacion({ ...REPO, etiqueta, alAvanzar: (p) => ventana && ventana.setProgressBar(p) });
+  } catch {
+    // Si no se puede (por ejemplo, Rubrikea no está en Aplicaciones), se descarga como siempre desde la web.
+    if (ventana) ventana.setProgressBar(-1);
+    shell.openExternal(`${DESCARGAR}?desde=${VERSION}`);
+    avisar("Descarga la versión nueva", "No se ha podido actualizar sola. Se ha abierto la página de descarga: abre el archivo descargado y arrastra Rubrikea a Aplicaciones.");
+    return;
+  }
+  if (ventana) ventana.setProgressBar(-1);
+  if (!PRUEBA_ACEPTAR) await dialog.showMessageBox(ventana, { type: "info", title: "Rubrikea", message: `La versión ${lista.version} está lista`, detail: "Rubrikea se cerrará un momento y se abrirá ya actualizada.", buttons: ["Actualizar"] });
+  lista.cambiar();
+  app.quit();
 }
 
 // ---------- Menú ----------

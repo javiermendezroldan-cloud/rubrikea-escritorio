@@ -26,4 +26,25 @@ function esEntradaGoogle(url) {
   } catch { return false; }
 }
 
-module.exports = { esMasNueva, esDeRubrikea, esEntradaGoogle };
+// Lee el latest-mac.yml que publica cada versión: número y archivos con su huella (sha512) para comprobar la descarga.
+function leerMacYml(texto) {
+  const version = (String(texto).match(/^version:\s*['"]?([^'"\s]+)/m) || [])[1] || null;
+  const archivos = [];
+  const re = /-\s*url:\s*['"]?([^'"\s]+)['"]?\s*\n\s*sha512:\s*['"]?([A-Za-z0-9+/=]+)['"]?(?:\s*\n\s*size:\s*(\d+))?/g;
+  let m;
+  while ((m = re.exec(texto))) archivos.push({ url: m[1], sha512: m[2], size: m[3] ? Number(m[3]) : null });
+  return { version, archivos };
+}
+
+// El zip de la versión nueva para este Mac (chip Apple «arm64» o Intel «x64»).
+function zipParaMac(info, arch) {
+  return info.archivos.find((a) => a.url === `Rubrikea-mac-${arch}.zip`) || null;
+}
+
+// De «…/Rubrikea.app/Contents/MacOS/Rubrikea» a «…/Rubrikea.app». Null si no va dentro de una app.
+function rutaDeLaApp(ejecutable) {
+  const m = String(ejecutable).match(/^(.*?\.app)\/Contents\/MacOS\//);
+  return m ? m[1] : null;
+}
+
+module.exports = { esMasNueva, esDeRubrikea, esEntradaGoogle, leerMacYml, zipParaMac, rutaDeLaApp };
